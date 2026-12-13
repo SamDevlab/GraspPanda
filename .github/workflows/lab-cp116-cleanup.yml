@@ -1,0 +1,39 @@
+name: Lab training cleanup
+on:
+  push:
+    branches: [lab/cp116-training-cleanup]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      OMP_NUM_THREADS: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: |
+          pip install torch --index-url https://download.pytorch.org/whl/cpu
+          pip install -e '.[dev,spconv-cpu]'
+      - name: Confirm regression on tests-only commit
+        run: |
+          git checkout --detach d4ec1e9
+          set +e
+          pytest -q tests/unit/test_engine_trainer.py -k after_run_on_training_failure > "$RUNNER_TEMP/baseline.log" 2>&1
+          status=$?
+          set -e
+          cat "$RUNNER_TEMP/baseline.log"
+          test "$status" -eq 1
+          grep -F '4 failed' "$RUNNER_TEMP/baseline.log"
+          git checkout --detach 6959c16
+      - run: ruff check grasppanda/engine/trainer.py grasppanda/engine/hooks/base.py tests/unit/test_engine_trainer.py
+      - run: ruff format --check grasppanda/engine/trainer.py grasppanda/engine/hooks/base.py tests/unit/test_engine_trainer.py
+      - run: pytest -q tests/unit/test_engine_trainer.py tests/unit/test_engine_hooks.py tests/unit/test_engine_checkpoint.py
+      - run: pre-commit run --all-files
+      - run: pytest -q tests/unit
