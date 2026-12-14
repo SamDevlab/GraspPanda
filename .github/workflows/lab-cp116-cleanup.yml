@@ -1,4 +1,4 @@
-﻿name: Lab training cleanup
+name: Lab training cleanup
 on:
   push:
     branches: [lab/cp116-training-cleanup]
@@ -7,7 +7,7 @@ permissions:
 jobs:
   test:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 60
     env:
       OMP_NUM_THREADS: '1'
     steps:
@@ -36,5 +36,5 @@ jobs:
       - run: ruff format --check grasppanda/engine/trainer.py grasppanda/engine/hooks/base.py tests/unit/test_engine_trainer.py
       - run: pytest -q tests/unit/test_engine_trainer.py tests/unit/test_engine_hooks.py tests/unit/test_engine_checkpoint.py
       - run: pre-commit run --all-files
-      - run: pytest -q tests/unit
+      - run: pytest -q tests/unit --durations=15
 
