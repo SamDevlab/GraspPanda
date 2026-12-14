@@ -1,4 +1,4 @@
-name: Lab training cleanup
+﻿name: Lab training cleanup
 on:
   push:
     branches: [lab/cp116-training-cleanup]
@@ -31,9 +31,10 @@ jobs:
           cat "$RUNNER_TEMP/baseline.log"
           test "$status" -eq 1
           grep -F '4 failed' "$RUNNER_TEMP/baseline.log"
-          git checkout --detach 6959c16
+          git checkout --detach 4f61f99
       - run: ruff check grasppanda/engine/trainer.py grasppanda/engine/hooks/base.py tests/unit/test_engine_trainer.py
       - run: ruff format --check grasppanda/engine/trainer.py grasppanda/engine/hooks/base.py tests/unit/test_engine_trainer.py
       - run: pytest -q tests/unit/test_engine_trainer.py tests/unit/test_engine_hooks.py tests/unit/test_engine_checkpoint.py
       - run: pre-commit run --all-files
       - run: pytest -q tests/unit
+
